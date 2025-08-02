@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Card Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Marker Felt', 'Chalkboard SE', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6ecbf5 0%, #e4f5fc 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .screen {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 500px;
+        }
+
+        h1 {
+            color: #e74c3c;
+            font-size: 2.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            color: #3498db;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            width: 100%;
+            max-width: 500px;
+            margin: 15px 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1rem;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            font-size: 1rem;
+            background-color: #f8f9fa;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            border-color: #e74c3c;
+            outline: none;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #3498db 0%, #2c3e50 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 14px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            width: 100%;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+
+        .btn:active {
+            transform: translateY(1px);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            margin-bottom: 20px;
+            background: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 15px;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .cards-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .card-item {
+            background: linear-gradient(135deg, #1abc9c 0%, #16a085 100%);
+            color: white;
+            height: 120px;
+            border-radius: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            user-select: none;
+            position: relative;
+        }
+
+        .card-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .hard .cards-container {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        @media (min-width: 768px) {
+            .hard .cards-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .target-container {
+            background: #e74c3c;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+            font-size: 1.8rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .target-value {
+            font-size: 3rem;
+            margin-top: 10px;
+            display: block;
+            color: #ffeb3b;
+            text-shadow: 0 0 10px rgba(0,0,0,0.3);
+        }
+
+        .progress-container {
+            width: 100%;
+            background: #ecf0f1;
+            border-radius: 10px;
+            height: 25px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #2ecc71, #1abc9c);
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .explosion {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            pointer-events: none;
+            background: radial-gradient(circle, #ffeb3b 0%, #ff9800 40%, transparent 70%);
+            border-radius: 50%;
+            animation: explode 0.8s forwards;
+            z-index: 10;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        .results {
+            text-align: center;
+            width: 100%;
+        }
+
+        .result-item {
+            background: #ecf0f1;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            font-size: 1.4rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .result-value {
+            font-weight: bold;
+            color: #e74c3c;
+        }
+
+        .operation-icon {
+            font-size: 2rem;
+            margin: 0 10px;
+            vertical-align: middle;
+        }
+
+        .level-badge {
+            display: inline-block;
+            background: #f39c12;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f00;
+            border-radius: 50%;
+            animation: confetti-fall 4s ease-in-out forwards;
+            z-index: 100;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(1000px) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        .card-flip {
+            animation: flip 0.6s ease-out;
+        }
+
+        @keyframes flip {
+            0% {
+                transform: rotateY(0deg);
+            }
+            50% {
+                transform: rotateY(90deg);
+            }
+            100% {
+                transform: rotateY(0deg);
+            }
+        }
+
+        /* Responsive design */
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .card-item {
+                height: 100px;
+                font-size: 2rem;
+            }
+            
+            .cards-container {
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .screen {
+                padding: 20px 15px;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .card-item {
+                height: 80px;
+                font-size: 1.8rem;
+            }
+            
+            .target-container {
+                font-size: 1.4rem;
+            }
+            
+            .target-value {
+                font-size: 2.2rem;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Start Screen -->
+        <div id="start-screen" class="screen">
+            <h1><i class="fas fa-calculator"></i> Math Card Challenge</h1>
+            <div class="card">
+                <h2>Let's Get Started!</h2>
+                <div class="form-group">
+                    <label for="player-name"><i class="fas fa-user"></i> Your Name</label>
+                    <input type="text" id="player-name" placeholder="Enter your name" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="operation"><i class="fas fa-plus-minus"></i> Math Operation</label>
+                    <select id="operation">
+                        <option value="addition">Addition</option>
+                        <option value="subtraction">Subtraction</option>
+                        <option value="mixed">Addition & Subtraction</option>
+                        <option value="multiplication">Multiplication</option>
+                        <option value="division">Division</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="level"><i class="fas fa-chart-line"></i> Difficulty Level</label>
+                    <select id="level">
+                        <option value="easy">Easy (3 cards)</option>
+                        <option value="hard">Hard (6 cards)</option>
+                    </select>
+                </div>
+                
+                <button id="start-btn" class="btn">
+                    <i class="fas fa-play"></i> Start Game
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2>How to Play</h2>
+                <ul style="padding-left: 20px; line-height: 1.6; font-size: 1.1rem;">
+                    <li>Match the math expression to the target number</li>
+                    <li>Tap the correct card before time runs out!</li>
+                    <li>Easy level: 3 cards, Hard level: 6 cards</li>
+                    <li>Solve 30 problems as fast as you can</li>
+                    <li>Watch cards explode when you get them right!</li>
+                    <li>New option: Addition & Subtraction mixed mode</li>
+                </ul>
+            </div>
+        </div>
+        
+        <!-- Game Screen -->
+        <div id="game-screen" class="screen hidden">
+            <h1>Math Card Challenge</h1>
+            
+            <div class="game-header">
+                <div id="player-display">
+                    <i class="fas fa-user"></i> <span id="current-player">Player</span>
+                </div>
+                <div id="timer">
+                    <i class="fas fa-clock"></i> Time: <span id="time">0.00</span>s
+                </div>
+                <div id="problem-count">
+                    <i class="fas fa-tasks"></i> Solved: <span id="solved-count">0</span>/30
+                </div>
+            </div>
+            
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            
+            <div id="cards-container" class="cards-container easy">
+                <!-- Cards will be dynamically generated here -->
+            </div>
+            
+            <div class="target-container">
+                Find the expression that equals:
+                <span id="target-value" class="target-value">0</span>
+            </div>
+        </div>
+        
+        <!-- Results Screen -->
+        <div id="results-screen" class="screen hidden">
+            <h1>Game Complete!</h1>
+            
+            <div class="card">
+                <h2>Results for <span id="results-player">Player</span></h2>
+                
+                <div class="results">
+                    <div class="result-item">
+                        <span>Your Time:</span>
+                        <span id="final-time" class="result-value">0.00s</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>Your Best:</span>
+                        <span id="best-time" class="result-value">0.00s</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>Record Time:</span>
+                        <span id="record-time" class="result-value">0.00s</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>Operation:</span>
+                        <span id="results-operation" class="result-value">Addition</span>
+                    </div>
+                    
+                    <div class="result-item">
+                        <span>Level:</span>
+                        <span id="results-level" class="result-value">Easy</span>
+                    </div>
+                </div>
+                
+                <button id="play-again-btn" class="btn">
+                    <i class="fas fa-redo"></i> Play Again
+                </button>
+                
+                <button id="new-game-btn" class="btn" style="background: linear-gradient(135deg, #9b59b6, #8e44ad); margin-top: 15px;">
+                    <i class="fas fa-home"></i> New Game
+                </button>
+            </div>
+            
+            <div class="card">
+                <h2>Top Scores</h2>
+                <div id="scoreboard">
+                    <!-- Scoreboard will be populated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const startScreen = document.getElementById('start-screen');
+        const gameScreen = document.getElementById('game-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const playAgainBtn = document.getElementById('play-again-btn');
+        const newGameBtn = document.getElementById('new-game-btn');
+        const cardsContainer = document.getElementById('cards-container');
+        const targetValue = document.getElementById('target-value');
+        const timerDisplay = document.getElementById('time');
+        const solvedCount = document.getElementById('solved-count');
+        const progressBar = document.getElementById('progress-bar');
+        const currentPlayer = document.getElementById('current-player');
+        const resultsPlayer = document.getElementById('results-player');
+        const finalTime = document.getElementById('final-time');
+        const bestTime = document.getElementById('best-time');
+        const recordTime = document.getElementById('record-time');
+        const resultsOperation = document.getElementById('results-operation');
+        const resultsLevel = document.getElementById('results-level');
+        const scoreboard = document.getElementById('scoreboard');
+        
+        // Game state
+        let gameState = {
+            playerName: '',
+            operation: 'addition',
+            level: 'easy',
+            currentProblem: null,
+            solved: 0,
+            startTime: null,
+            endTime: null,
+            timer: null,
+            cards: [],
+            records: JSON.parse(localStorage.getItem('mathRecords')) || {
+                addition: { best: {}, record: { time: Infinity, player: '' } },
+                subtraction: { best: {}, record: { time: Infinity, player: '' } },
+                mixed: { best: {}, record: { time: Infinity, player: '' } },
+                multiplication: { best: {}, record: { time: Infinity, player: '' } },
+                division: { best: {}, record: { time: Infinity, player: '' } }
+            }
+        };
+        
+        // Operation symbols
+        const operationSymbols = {
+            addition: '+',
+            subtraction: '-',
+            multiplication: '×',
+            division: '÷'
+        };
+        
+        // Operation names
+        const operationNames = {
+            addition: 'Addition',
+            subtraction: 'Subtraction',
+            mixed: 'Addition & Subtraction',
+            multiplication: 'Multiplication',
+            division: 'Division'
+        };
+        
+        // Initialize game
+        function initGame() {
+            const nameInput = document.getElementById('player-name');
+            const operationSelect = document.getElementById('operation');
+            const levelSelect = document.getElementById('level');
+            
+            gameState.playerName = nameInput.value || 'Math Wizard';
+            gameState.operation = operationSelect.value;
+            gameState.level = levelSelect.value;
+            gameState.solved = 0;
+            
+            currentPlayer.textContent = gameState.playerName;
+            resultsPlayer.textContent = gameState.playerName;
+            
+            // Set difficulty class
+            cardsContainer.className = `cards-container ${gameState.level}`;
+            
+            // Show game screen
+            startScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            
+            // Initialize game
+            generateProblem();
+            startTimer();
+        }
+        
+        // Generate expressions for a value
+        function generateExpression(value, operation) {
+            let a, b, expression;
+            
+            switch(operation) {
+                case 'addition':
+                    a = Math.floor(Math.random() * (value - 1)) + 1;
+                    b = value - a;
+                    expression = `${a} + ${b}`;
+                    break;
+                case 'subtraction':
+                    a = value + Math.floor(Math.random() * 10) + 1;
+                    b = a - value;
+                    expression = `${a} - ${b}`;
+                    break;
+                case 'multiplication':
+                    // Find factors
+                    let factors = [];
+                    for(let i = 1; i <= Math.sqrt(value); i++) {
+                        if(value % i === 0) {
+                            factors.push([i, value/i]);
+                            if(i !== value/i) {
+                                factors.push([value/i, i]);
+                            }
+                        }
+                    }
+                    if(factors.length === 0) {
+                        a = 1;
+                        b = value;
+                    } else {
+                        const factorPair = factors[Math.floor(Math.random() * factors.length)];
+                        a = factorPair[0];
+                        b = factorPair[1];
+                    }
+                    expression = `${a} × ${b}`;
+                    break;
+                case 'division':
+                    b = Math.floor(Math.random() * 10) + 1;
+                    a = value * b;
+                    expression = `${a} ÷ ${b}`;
+                    break;
+                default:
+                    expression = `${value}`;
+            }
+            
+            return expression;
+        }
+        
+        // Generate a new problem
+        function generateProblem() {
+            // Clear previous cards
+            cardsContainer.innerHTML = '';
+            
+            // Determine number of cards based on level
+            const cardCount = gameState.level === 'easy' ? 3 : 6;
+            
+            // Determine actual operation for this problem
+            let actualOperation = gameState.operation;
+            if(actualOperation === 'mixed') {
+                actualOperation = Math.random() > 0.5 ? 'addition' : 'subtraction';
+            }
+            
+            // Generate the correct answer
+            let a, b, correctAnswer;
+            switch (actualOperation) {
+                case 'addition':
+                    a = Math.floor(Math.random() * 20) + 1;
+                    b = Math.floor(Math.random() * 20) + 1;
+                    correctAnswer = a + b;
+                    break;
+                case 'subtraction':
+                    a = Math.floor(Math.random() * 20) + 10;
+                    b = Math.floor(Math.random() * 10) + 1;
+                    correctAnswer = a - b;
+                    break;
+                case 'multiplication':
+                    a = Math.floor(Math.random() * 10) + 1;
+                    b = Math.floor(Math.random() * 10) + 1;
+                    correctAnswer = a * b;
+                    break;
+                case 'division':
+                    b = Math.floor(Math.random() * 10) + 1;
+                    correctAnswer = Math.floor(Math.random() * 10) + 1;
+                    a = b * correctAnswer;
+                    break;
+            }
+            
+            // Set target value
+            targetValue.textContent = correctAnswer;
+            
+            // Store the correct answer
+            gameState.currentProblem = {
+                a, 
+                b, 
+                correctAnswer,
+                operation: actualOperation
+            };
+            
+            // Generate card values
+            const cardValues = [correctAnswer];
+            
+            // Add incorrect values
+            while (cardValues.length < cardCount) {
+                let value;
+                switch (actualOperation) {
+                    case 'addition':
+                        value = Math.floor(Math.random() * 40) + 1;
+                        break;
+                    case 'subtraction':
+                        value = Math.floor(Math.random() * 20) + 1;
+                        break;
+                    case 'multiplication':
+                        value = Math.floor(Math.random() * 100) + 1;
+                        break;
+                    case 'division':
+                        value = Math.floor(Math.random() * 10) + 1;
+                        break;
+                }
+                
+                // Ensure unique values
+                if (!cardValues.includes(value) && value !== correctAnswer) {
+                    cardValues.push(value);
+                }
+            }
+            
+            // Shuffle card values
+            shuffleArray(cardValues);
+            
+            // Create card elements
+            cardValues.forEach(value => {
+                const isCorrect = value === correctAnswer;
+                const card = document.createElement('div');
+                card.className = 'card-item';
+                
+                // Format expression based on operation
+                let expression;
+                if (isCorrect) {
+                    // For correct card, use the actual expression
+                    expression = `${a} ${operationSymbols[actualOperation]} ${b}`;
+                } else {
+                    // For incorrect cards, generate an expression that equals the value
+                    expression = generateExpression(value, actualOperation);
+                }
+                
+                card.textContent = expression;
+                card.dataset.value = value;
+                card.dataset.correct = isCorrect;
+                
+                // Add flip animation
+                card.classList.add('card-flip');
+                setTimeout(() => card.classList.remove('card-flip'), 600);
+                
+                // Add click event
+                card.addEventListener('click', () => checkAnswer(card, isCorrect));
+                
+                cardsContainer.appendChild(card);
+            });
+        }
+        
+        // Check if selected answer is correct
+        function checkAnswer(card, isCorrect) {
+            if (isCorrect) {
+                // Create explosion effect
+                const explosion = document.createElement('div');
+                explosion.className = 'explosion';
+                explosion.style.left = (card.getBoundingClientRect().left + card.offsetWidth/2 - 50) + 'px';
+                explosion.style.top = (card.getBoundingClientRect().top + card.offsetHeight/2 - 50) + 'px';
+                document.body.appendChild(explosion);
+                
+                // Remove explosion after animation
+                setTimeout(() => {
+                    explosion.remove();
+                }, 800);
+                
+                // Update solved count
+                gameState.solved++;
+                solvedCount.textContent = gameState.solved;
+                
+                // Update progress bar
+                progressBar.style.width = `${(gameState.solved / 30) * 100}%`;
+                
+                if (gameState.solved >= 30) {
+                    endGame();
+                } else {
+                    setTimeout(generateProblem, 300);
+                }
+            } else {
+                // Visual feedback for wrong answer
+                card.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+                setTimeout(() => {
+                    card.style.background = 'linear-gradient(135deg, #1abc9c 0%, #16a085 100%)';
+                }, 300);
+            }
+        }
+        
+        // Timer functions
+        function startTimer() {
+            gameState.startTime = Date.now();
+            gameState.timer = setInterval(updateTimer, 100);
+        }
+        
+        function updateTimer() {
+            const elapsed = (Date.now() - gameState.startTime) / 1000;
+            timerDisplay.textContent = elapsed.toFixed(2);
+        }
+        
+        function stopTimer() {
+            clearInterval(gameState.timer);
+            gameState.endTime = Date.now();
+            return (gameState.endTime - gameState.startTime) / 1000;
+        }
+        
+        // End game and show results
+        function endGame() {
+            const finalTimeValue = stopTimer();
+            
+            // Update UI
+            finalTime.textContent = `${finalTimeValue.toFixed(2)}s`;
+            resultsOperation.textContent = operationNames[gameState.operation];
+            resultsLevel.textContent = gameState.level.charAt(0).toUpperCase() + gameState.level.slice(1);
+            
+            // Update records
+            updateRecords(finalTimeValue);
+            
+            // Create confetti effect
+            createConfetti();
+            
+            // Show results screen
+            gameScreen.classList.add('hidden');
+            resultsScreen.classList.remove('hidden');
+            
+            // Render scoreboard
+            renderScoreboard();
+        }
+        
+        // Create confetti effect
+        function createConfetti() {
+            const colors = ['#e74c3c', '#3498db', '#2ecc71', '#f1c40f', '#9b59b6'];
+            for (let i = 0; i < 150; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = Math.random() * 10 + 5 + 'px';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => {
+                        confetti.remove();
+                    }, 4000);
+                }, i * 20);
+            }
+        }
+        
+        // Update game records
+        function updateRecords(finalTime) {
+            const op = gameState.operation;
+            const player = gameState.playerName;
+            
+            // Update personal best
+            if (!gameState.records[op].best[player] || finalTime < gameState.records[op].best[player]) {
+                gameState.records[op].best[player] = finalTime;
+            }
+            
+            // Update global record
+            if (finalTime < gameState.records[op].record.time) {
+                gameState.records[op].record.time = finalTime;
+                gameState.records[op].record.player = player;
+            }
+            
+            // Update UI
+            bestTime.textContent = `${gameState.records[op].best[player].toFixed(2)}s`;
+            recordTime.textContent = `${gameState.records[op].record.time.toFixed(2)}s`;
+            
+            // Save to localStorage
+            localStorage.setItem('mathRecords', JSON.stringify(gameState.records));
+        }
+        
+        // Render the scoreboard
+        function renderScoreboard() {
+            const op = gameState.operation;
+            scoreboard.innerHTML = '';
+            
+            // Create a list of players with their best times for this operation
+            const players = [];
+            for (const [player, time] of Object.entries(gameState.records[op].best)) {
+                players.push({ player, time });
+            }
+            
+            // Sort by best time
+            players.sort((a, b) => a.time - b.time);
+            
+            // Display top 5
+            players.slice(0, 5).forEach((entry, index) => {
+                const scoreItem = document.createElement('div');
+                scoreItem.className = 'result-item';
+                
+                const rank = document.createElement('span');
+                rank.innerHTML = `<span style="font-weight:bold; color:#e74c3c;">${index + 1}.</span> ${entry.player}`;
+                
+                const time = document.createElement('span');
+                time.className = 'result-value';
+                time.textContent = `${entry.time.toFixed(2)}s`;
+                
+                scoreItem.appendChild(rank);
+                scoreItem.appendChild(time);
+                scoreboard.appendChild(scoreItem);
+            });
+            
+            // Add record holder if not in top 5
+            const recordHolder = gameState.records[op].record.player;
+            if (recordHolder && !players.slice(0, 5).some(p => p.player === recordHolder)) {
+                const recordItem = document.createElement('div');
+                recordItem.className = 'result-item';
+                recordItem.style.background = 'linear-gradient(135deg, #f1c40f, #f39c12)';
+                
+                const recordText = document.createElement('span');
+                recordText.innerHTML = `<i class="fas fa-crown"></i> ${recordHolder} (Record Holder)`;
+                
+                const recordTime = document.createElement('span');
+                recordTime.className = 'result-value';
+                recordTime.textContent = `${gameState.records[op].record.time.toFixed(2)}s`;
+                
+                recordItem.appendChild(recordText);
+                recordItem.appendChild(recordTime);
+                scoreboard.appendChild(recordItem);
+            }
+        }
+        
+        // Utility functions
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Event Listeners
+        startBtn.addEventListener('click', initGame);
+        
+        playAgainBtn.addEventListener('click', () => {
+            resultsScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            initGame();
+        });
+        
+        newGameBtn.addEventListener('click', () => {
+            resultsScreen.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+        });
+        
+        // Initialize the app
+        document.getElementById('player-name').focus();
+    </script>
+</body>
+</html>
